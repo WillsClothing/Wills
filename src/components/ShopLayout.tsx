@@ -5,6 +5,7 @@ import { useStore } from '../lib/store';
 import { isConfigured } from '../lib/supabase';
 import { whatsappLink } from '../lib/whatsapp';
 import { TruckIcon } from './FreeDelivery';
+import DevCredit from './DevCredit';
 import Logo from './Logo';
 import Socials from './Socials';
 import { OfferDock, OfferPopup } from './Offers';
@@ -99,6 +100,7 @@ export default function ShopLayout() {
           <p className="small muted">
             © {new Date().getFullYear()} {settings.store_name}
           </p>
+          <DevCredit />
         </div>
       </footer>
 
