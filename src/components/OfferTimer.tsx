@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { offerWindow } from '../lib/api';
+import { useStore } from '../lib/store';
+import type { Promotion } from '../lib/types';
 
 /** Time left until `end` (epoch ms), ticking every second. Null once it has passed. */
 export function useTimeLeft(end: number | null) {
@@ -15,6 +18,20 @@ export function useTimeLeft(end: number | null) {
 }
 
 const two = (n: number) => String(n).padStart(2, '0');
+
+/** Live offers that include this product and have an end time, soonest ending first. */
+export function useTimedOffersFor(productId?: string): Promotion[] {
+  const { promotions } = useStore();
+  return promotions
+    .filter((p) => offerWindow(p).end != null && (!productId || p.product_ids.includes(productId)))
+    .sort((a, b) => offerWindow(a).end! - offerWindow(b).end!);
+}
+
+/** Clock form, e.g. "2d 14:36:09" or "14:36:09". */
+export function clockText(t: NonNullable<ReturnType<typeof useTimeLeft>>): string {
+  const hms = `${two(t.hours)}:${two(t.minutes)}:${two(t.seconds)}`;
+  return t.days ? `${t.days}d ${hms}` : hms;
+}
 
 /** Short text form for tight spots, e.g. "2d 14h 36m" or "36m 09s". */
 export function timeLeftText(t: NonNullable<ReturnType<typeof useTimeLeft>>): string {
@@ -58,4 +75,11 @@ export default function OfferTimer({ start, end, compact = false }: { start?: nu
       </div>
     </div>
   );
+}
+
+/** A small live "ends in" line, for cards, the offers tab and the top bar. */
+export function TimeLeft({ end, clock = true }: { end: number | null; clock?: boolean }) {
+  const t = useTimeLeft(end);
+  if (!t || t.ms <= 0) return null;
+  return <span className="time-left">{clock ? clockText(t) : timeLeftText(t)}</span>;
 }

@@ -7,7 +7,7 @@ import { isLight } from '../lib/colors';
 import type { Product, ProductSize, Promotion } from '../lib/types';
 import { whatsappLink } from '../lib/whatsapp';
 import WhatsAppIcon from './WhatsAppIcon';
-import OfferTimer from './OfferTimer';
+import OfferTimer, { TimeLeft } from './OfferTimer';
 import { offerWindow } from '../lib/api';
 
 /** Everything the shop needs to show one offer. */
@@ -86,6 +86,7 @@ export function OfferDock({ promotions, products }: { promotions: Promotion[]; p
   const [claimId, setClaimId] = useState<string | null>(null);
   const { pathname } = useLocation();
   const claiming = promotions.find((p) => p.id === claimId);
+  const soonest = promotions.map((p) => offerWindow(p).end).filter((e): e is number => e != null).sort((a, b) => a - b)[0];
 
   useEffect(() => {
     const claim = (e: Event) => setClaimId((e as CustomEvent<string>).detail);
@@ -119,6 +120,11 @@ export function OfferDock({ promotions, products }: { promotions: Promotion[]; p
       <button type="button" className={`offer-tab ${open ? 'hide' : ''}`} onClick={() => setOpen(true)} aria-label={`See ${promotions.length} offers`}>
         <span className="offer-tab-count">{promotions.length}</span>
         <span className="offer-tab-text">{promotions.length === 1 ? 'Offer' : 'Offers'}</span>
+        {soonest != null && (
+          <span className="offer-tab-time">
+            <TimeLeft end={soonest} clock={false} />
+          </span>
+        )}
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 12V4h8l10 10-8 8L3 12z M7.5 8.5h.01" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
         </svg>
@@ -432,5 +438,56 @@ function ClaimSheet({ promo, products, onClose, onSent }: { promo: Promotion; pr
         </button>
       </div>
     </div>
+  );
+}
+
+/** On a product page: the live timed offer that includes this product, with the gold-ring countdown. */
+export function ProductOffer({ promo, products }: { promo: Promotion; products: Product[] }) {
+  const o = useOffer(promo, products);
+  return (
+    <section className="pdp-offer" aria-label={o.label}>
+      <div className="pdp-offer-head">
+        <p className="spot-kind">{o.label}</p>
+        {o.save > 0 && <span className="pdp-offer-save">Save {o.save}%</span>}
+      </div>
+      <h3>{promo.title}</h3>
+      {o.lines.length > 1 && <p className="small pdp-offer-items">{o.lines.map(o.lineText).join(' + ')}</p>}
+      <div className="offer-price">
+        <strong>{o.money(promo.price)}</strong>
+        {o.save > 0 && <s>{o.money(o.usual!)}</s>}
+      </div>
+      <OfferTimer start={o.start} end={o.end} compact />
+      {o.canClaim && (
+        <button type="button" className="btn btn-gold btn-sm" onClick={() => openClaim(promo.id)}>
+          <WhatsAppIcon size={16} /> Claim offer
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** A slim gold bar under the announcement, counting down the offer that ends soonest. Opens the offers drawer. */
+export function OfferBar() {
+  const { promotions, products } = useStore();
+  const promo = [...promotions]
+    .filter((p) => offerWindow(p).end != null)
+    .sort((a, b) => offerWindow(a).end! - offerWindow(b).end!)[0];
+  if (!promo) return null;
+  return <OfferBarInner promo={promo} products={products} more={promotions.length - 1} />;
+}
+
+function OfferBarInner({ promo, products, more }: { promo: Promotion; products: Product[]; more: number }) {
+  const o = useOffer(promo, products);
+  return (
+    <button type="button" className="offer-bar" onClick={() => openOffers()}>
+      <span className="offer-bar-live" aria-hidden="true" />
+      <span className="offer-bar-title">
+        {promo.title} <strong>{o.money(promo.price)}</strong>
+      </span>
+      <span className="offer-bar-ends">
+        Ends in <TimeLeft end={o.end} />
+      </span>
+      <span className="offer-bar-cta">{more > 0 ? `See ${more + 1} offers` : 'Claim'} →</span>
+    </button>
   );
 }

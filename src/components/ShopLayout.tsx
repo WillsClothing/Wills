@@ -8,7 +8,7 @@ import { TruckIcon } from './FreeDelivery';
 import DevCredit from './DevCredit';
 import Logo from './Logo';
 import Socials from './Socials';
-import { OfferDock, OfferPopup } from './Offers';
+import { OfferBar, OfferDock, OfferPopup } from './Offers';
 import WhatsAppIcon from './WhatsAppIcon';
 import WillsBot from './WillsBot';
 
@@ -49,6 +49,7 @@ export default function ShopLayout() {
         <TruckIcon />
         <span className="announcement-text">Island wide free delivery</span>
       </div>
+      <OfferBar />
       <header className={`header ${scrolled ? 'scrolled' : ''}`}>
         <div className="container">
           <Link to="/" className="logo" aria-label={settings.store_name}>
