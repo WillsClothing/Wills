@@ -9,6 +9,8 @@ import Logo from './Logo';
 import { openClaim, openOffers } from './Offers';
 import { SOCIALS } from './Socials';
 import { refersBack, SOCIAL, understand, type IntentId } from '../lib/botBrain';
+import { offerWindow } from '../lib/api';
+import { timeLeftText, useTimeLeft } from './OfferTimer';
 
 // "Wills bot": a guided shopping assistant that runs entirely in the browser.
 // It only reads the live catalogue and can add items to the cart; like the rest
@@ -1006,6 +1008,7 @@ function OfferTile({ promo, products, currency, onClaim }: { promo: Promotion; p
           </s>
         )}
       </span>
+      <BotTimeLeft end={offerWindow(promo).end} />
       {onClaim && (
         <button type="button" className="btn btn-sm btn-gold" style={{ justifySelf: 'start', marginTop: 4 }} onClick={onClaim}>
           Claim offer
@@ -1013,4 +1016,11 @@ function OfferTile({ promo, products, currency, onClaim }: { promo: Promotion; p
       )}
     </div>
   );
+}
+
+/** "Ends in 2d 14h 36m" under an offer in the chat, ticking live. */
+function BotTimeLeft({ end }: { end: number | null }) {
+  const t = useTimeLeft(end);
+  if (!t || t.ms <= 0) return null;
+  return <span className="small bot-offer-ends">⏱ Ends in {timeLeftText(t)}</span>;
 }

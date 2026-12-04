@@ -874,6 +874,28 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .claim-total strong { font-size: 1.15rem; }
 .claim-sheet .btn[aria-disabled='true'] { opacity: 0.6; }
 
+/* ---------- Offer countdown (gold rings) ---------- */
+.offer-timer { margin: -4px 0 22px; }
+.offer-timer-label { margin: 0 0 10px; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--on-ink); opacity: 0.65; }
+.offer-timer.urgent .offer-timer-label { color: #ff8a73; opacity: 1; }
+.offer-timer-rings { display: flex; gap: 12px; }
+.offer-ring { position: relative; width: 62px; height: 62px; flex: none; }
+.offer-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.offer-ring circle { fill: none; stroke-width: 2; }
+.offer-ring-track { stroke: rgba(216, 184, 112, 0.16); }
+.offer-ring-fill { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset 0.9s var(--ease); filter: drop-shadow(0 0 3px rgba(216, 184, 112, 0.35)); }
+.offer-timer.urgent .offer-ring-fill { stroke: #f0c46a; }
+.offer-ring-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.offer-ring-num b { font-family: var(--serif); font-weight: 500; font-size: 1.4rem; line-height: 1; color: var(--on-ink); font-variant-numeric: tabular-nums; }
+.offer-ring-num span { margin-top: 3px; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--on-ink); opacity: 0.6; }
+.offer-timer.compact { margin: -6px 0 16px; }
+.offer-timer.compact .offer-timer-rings { gap: 10px; }
+.offer-timer.compact .offer-ring { width: 54px; height: 54px; }
+.offer-timer.compact .offer-ring-num b { font-size: 1.2rem; }
+@media (prefers-reduced-motion: reduce) { .offer-ring-fill { transition: none; } }
+@media (max-width: 380px) { .offer-timer-rings { gap: 8px; } .offer-ring { width: 54px; height: 54px; } }
+.bot-offer-ends { color: var(--gold-deep); letter-spacing: 0.04em; }
+
 /* ---------- Developer credit ---------- */
 .dev-credit { margin-top: 28px; font-size: 0.74rem; color: var(--on-ink-muted); letter-spacing: 0.3px; }
 .dev-credit b { font-weight: 500; color: var(--on-ink); }

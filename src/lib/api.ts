@@ -58,6 +58,8 @@ function normalizePromotion(p: Promotion): Promotion {
     price: Number(p.price),
     compare_price: p.compare_price == null ? null : Number(p.compare_price),
     product_ids: p.product_ids ?? [],
+    starts_at: p.starts_at ?? null,
+    ends_at: p.ends_at ?? null,
   };
 }
 
@@ -69,11 +71,17 @@ export async function fetchLivePromotions(): Promise<Promotion[]> {
   return (data as Promotion[]).map(normalizePromotion).filter((p) => isLive(p));
 }
 
-/** Active and inside its optional date range, by the visitor's local date. */
-export function isLive(p: Promotion, today = new Date()): boolean {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const d = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-  return p.active && (!p.starts_on || p.starts_on <= d) && (!p.ends_on || p.ends_on >= d);
+/** When the offer starts and ends, as epoch ms. Exact times win; older offers fall back to whole days. */
+export function offerWindow(p: Promotion): { start: number | null; end: number | null } {
+  const start = p.starts_at ? Date.parse(p.starts_at) : p.starts_on ? new Date(`${p.starts_on}T00:00`).getTime() : null;
+  const end = p.ends_at ? Date.parse(p.ends_at) : p.ends_on ? new Date(`${p.ends_on}T23:59:59.999`).getTime() : null;
+  return { start, end };
+}
+
+/** Active and inside its optional start/end window. */
+export function isLive(p: Promotion, now = Date.now()): boolean {
+  const { start, end } = offerWindow(p);
+  return p.active && (start == null || start <= now) && (end == null || now < end);
 }
 
 /** Calls `onChange` whenever products, sizes/stock or settings change in the database. */
@@ -319,7 +327,7 @@ export async function savePromotion(id: string | null, input: PromotionInput): P
   const { error } = id
     ? await db().from('promotions').update(input).eq('id', id)
     : await db().from('promotions').insert(input);
-  if (error && /kind/.test(error.message)) {
+  if (error && /kind|starts_at|ends_at/.test(error.message)) {
     throw new Error('The offers table needs a quick update. Run supabase/promotions.sql again in the Supabase SQL Editor, then save.');
   }
   if (error) throw error;

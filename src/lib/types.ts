@@ -84,8 +84,12 @@ export interface Promotion {
   product_ids: string[];
   image: string;
   active: boolean;
+  /** Calendar-day range, kept in step with starts_at/ends_at for older copies of the shop. */
   starts_on: string | null;
   ends_on: string | null;
+  /** Exact start and end moments (ISO timestamps). The shop counts down to ends_at. */
+  starts_at: string | null;
+  ends_at: string | null;
   sort_order: number;
   created_at: string;
 }

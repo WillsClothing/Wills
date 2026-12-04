@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { deletePromotion, fetchAllProducts, fetchAllPromotions, isLive, savePromotion, uploadImage, type PromotionInput } from '../lib/api';
+import { deletePromotion, fetchAllProducts, fetchAllPromotions, isLive, offerWindow, savePromotion, uploadImage, type PromotionInput } from '../lib/api';
 import { formatPrice } from '../lib/format';
 import { useStore } from '../lib/store';
 import type { Product, Promotion, PromotionKind } from '../lib/types';
@@ -16,12 +16,32 @@ const EMPTY: PromotionInput = {
   active: true,
   starts_on: null,
   ends_on: null,
+  starts_at: null,
+  ends_at: null,
   sort_order: 0,
 };
 
+const pad = (n: number) => String(n).padStart(2, '0');
+/** Epoch ms → the "YYYY-MM-DDTHH:mm" a datetime-local input shows, in the admin's own time zone. */
+function toLocalInput(ms: number | null): string {
+  if (ms == null) return '';
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+const fromLocalInput = (v: string): string | null => (v ? new Date(v).toISOString() : null);
+const dayOf = (iso: string | null) => (iso ? toLocalInput(Date.parse(iso)).slice(0, 10) : null);
+
+function whenText(ms: number | null): string {
+  return ms == null
+    ? '…'
+    : new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+}
+
 function statusOf(p: Promotion): string {
   if (!p.active) return 'Off';
-  return isLive(p) ? 'Showing' : 'Scheduled / ended';
+  if (isLive(p)) return 'Showing';
+  const { start } = offerWindow(p);
+  return start != null && start > Date.now() ? 'Scheduled' : 'Ended';
 }
 
 export default function Promotions() {
@@ -64,7 +84,11 @@ export default function Promotions() {
 
   function open(p: Promotion | null) {
     setEditing(p ? p.id : 'new');
-    const base = p ? { ...p } : { ...EMPTY };
+    // Older offers only have whole days: show them as midnight to 23:59 so they can be given exact times.
+    const w = p ? offerWindow(p) : { start: null, end: null };
+    const base = p
+      ? { ...p, starts_at: w.start != null ? new Date(w.start).toISOString() : null, ends_at: w.end != null ? new Date(w.end).toISOString() : null }
+      : { ...EMPTY };
     setForm(base);
     setPrice(p ? String(p.price) : '');
     setComparePrice(p?.compare_price != null ? String(p.compare_price) : '');
@@ -111,7 +135,8 @@ export default function Promotions() {
     if (form.kind === 'combo' && form.product_ids.length < 2) return notify('A combo needs at least 2 pieces, e.g. 2 tees or a tee + shorts');
     if (form.kind === 'special' && form.product_ids.length !== 1) return notify('Pick the product this special offer is for');
     const cp = comparePrice.trim() ? Number(comparePrice) : itemsTotal || null;
-    if (form.starts_on && form.ends_on && form.ends_on < form.starts_on) return notify('The end date must be after the start date');
+    if (form.starts_at && form.ends_at && Date.parse(form.ends_at) <= Date.parse(form.starts_at))
+      return notify('The end time must be after the start time');
     setBusy(true);
     try {
       const { id: _id, created_at: _c, ...rest } = form as Promotion;
@@ -121,6 +146,8 @@ export default function Promotions() {
         description: form.description.trim(),
         price: p,
         compare_price: cp != null && Number.isFinite(cp) && cp > p ? cp : null,
+        starts_on: dayOf(form.starts_at),
+        ends_on: dayOf(form.ends_at),
       });
       notify('Offer saved');
       setEditing(null);
@@ -250,15 +277,29 @@ export default function Promotions() {
           </div>
 
           <div className="row">
-            <label className="field" style={{ flex: 1, minWidth: 160 }}>
-              <span>Starts (optional)</span>
-              <input className="input" type="date" value={form.starts_on ?? ''} onChange={(e) => setForm({ ...form, starts_on: e.target.value || null })} />
+            <label className="field" style={{ flex: 1, minWidth: 200 }}>
+              <span>Starts (date and time, optional)</span>
+              <input
+                className="input"
+                type="datetime-local"
+                value={toLocalInput(form.starts_at ? Date.parse(form.starts_at) : null)}
+                onChange={(e) => setForm({ ...form, starts_at: fromLocalInput(e.target.value) })}
+              />
             </label>
-            <label className="field" style={{ flex: 1, minWidth: 160 }}>
-              <span>Ends (optional)</span>
-              <input className="input" type="date" value={form.ends_on ?? ''} onChange={(e) => setForm({ ...form, ends_on: e.target.value || null })} />
+            <label className="field" style={{ flex: 1, minWidth: 200 }}>
+              <span>Ends (date and time, optional)</span>
+              <input
+                className="input"
+                type="datetime-local"
+                value={toLocalInput(form.ends_at ? Date.parse(form.ends_at) : null)}
+                onChange={(e) => setForm({ ...form, ends_at: fromLocalInput(e.target.value) })}
+              />
             </label>
           </div>
+          <p className="small muted" style={{ marginTop: -6 }}>
+            The offer shows on the shop only between these times. With an end time, shoppers see a live countdown, and the offer
+            disappears the moment it reaches zero.
+          </p>
 
           <div className="field">
             <span className="small caps muted">Banner image (optional, otherwise the product photos are used)</span>
@@ -317,7 +358,12 @@ export default function Promotions() {
                       {money(p.price)}
                       {p.compare_price != null && <div className="small muted" style={{ textDecoration: 'line-through' }}>{money(p.compare_price)}</div>}
                     </td>
-                    <td className="small">{p.starts_on || p.ends_on ? `${p.starts_on ?? '…'} to ${p.ends_on ?? '…'}` : 'Always'}</td>
+                    <td className="small">
+                      {(() => {
+                        const w = offerWindow(p);
+                        return w.start == null && w.end == null ? 'Always' : `${whenText(w.start)} to ${whenText(w.end)}`;
+                      })()}
+                    </td>
                     <td>
                       <span className={`promo-status ${isLive(p) ? 'live' : ''}`}>{statusOf(p)}</span>
                     </td>
