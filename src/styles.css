@@ -873,3 +873,22 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .claim-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--gray-200); padding: 14px 0; margin-top: 4px; }
 .claim-total strong { font-size: 1.15rem; }
 .claim-sheet .btn[aria-disabled='true'] { opacity: 0.6; }
+
+/* ---------- Developer credit ---------- */
+.dev-credit { margin-top: 28px; font-size: 0.74rem; color: var(--on-ink-muted); letter-spacing: 0.3px; }
+.dev-credit b { font-weight: 500; color: var(--on-ink); }
+.dev-credit svg { width: 13px; height: 13px; flex-shrink: 0; }
+.dev-credit a { text-decoration: none; }
+.dc-icons { display: inline-flex; gap: 6px; }
+.dc-icons a { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(216, 184, 112, 0.45); color: var(--gold); transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease); }
+.dc-icons a:hover { background: var(--gold); color: var(--black); transform: translateY(-2px); }
+.dc-icons svg { width: 12px; height: 12px; }
+
+/* Pill: a small rounded badge */
+.dc-pill { display: flex; justify-content: center; }
+.dc-pill-body { display: inline-flex; align-items: center; gap: 9px; padding: 5px 6px 5px 14px; border: 1px solid var(--ink-line); border-radius: 999px; background: rgba(255, 255, 255, 0.03); transition: border-color 0.35s var(--ease); }
+.dc-pill-body:hover { border-color: var(--gold-deep); }
+.dc-code { font-family: ui-monospace, Menlo, monospace; font-size: 0.7rem; color: var(--gold); }
+.dc-sep { width: 1px; height: 16px; background: var(--ink-line); }
+
+@media (max-width: 560px) { .dc-pill-body { font-size: 0.7rem; } }
