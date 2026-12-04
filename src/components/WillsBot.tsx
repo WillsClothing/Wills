@@ -168,6 +168,8 @@ function median(nums: number[]): number {
 export default function WillsBot() {
   const { products, settings, promotions } = useStore();
   const [open, setOpen] = useState(false);
+  // After the first open the launcher comes straight back on close, without the slow first-visit entrance.
+  const [wasOpened, setWasOpened] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [options, setOptions] = useState<Option[]>([]);
   const [typing, setTyping] = useState(false);
@@ -813,13 +815,14 @@ export default function WillsBot() {
   function toggle() {
     const next = !open;
     setOpen(next);
+    if (next) setWasOpened(true);
     if (next && messages.length === 0) greet();
   }
 
   return (
     <>
       {!open && (
-        <button type="button" className="bot-launcher" onClick={toggle} aria-label="Open Wills bot">
+        <button type="button" className={`bot-launcher ${wasOpened ? 'back' : ''}`} onClick={toggle} aria-label="Open Wills bot">
           <span className="bot-launch-icon">
             <Logo />
           </span>
@@ -827,7 +830,7 @@ export default function WillsBot() {
         </button>
       )}
       {open && (
-        <section className="bot-panel" role="dialog" aria-label="Wills bot">
+        <section className="bot-panel" data-exit role="dialog" aria-label="Wills bot">
           <header className="bot-head">
             <span className="bot-avatar">
               <Logo />

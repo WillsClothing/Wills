@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useCart } from '../lib/cart';
 import { useStore } from '../lib/store';
+import { pageCommitted, smoothLinkClicks } from '../lib/motion';
 import { isConfigured } from '../lib/supabase';
 import { whatsappLink } from '../lib/whatsapp';
 import { TruckIcon } from './FreeDelivery';
@@ -19,22 +20,58 @@ export default function ShopLayout() {
   const inquiry = `Hello ${settings.store_name}, I have a question.`;
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
+  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const lastPath = useRef(pathname);
 
-  // Opening a page starts at its top, so a product shows its photos first. Back and forward keep the browser's own position.
+  // Opening a page starts at its top, so a product shows its photos first. Back and forward keep the browser's own
+  // position, and filter or sort changes (same page, new query) never move the page.
   useLayoutEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
     if (navigationType !== 'POP') window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    pageCommitted();
   }, [pathname, navigationType]);
 
+  // In-shop links dissolve from page to page instead of cutting.
+  useEffect(() => smoothLinkClicks((to) => navigate(to)), [navigate]);
+
+  // One read per frame at most: the header state and the gold progress line follow the scroll without
+  // re-rendering the page or restyling the whole document.
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      document.documentElement.style.setProperty('--scroll', String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
+    let frame = 0;
+    let max = 1;
+    let wasScrolled: boolean | null = null;
+    const measure = () => {
+      max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     };
-    onScroll();
+    const paint = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const isScrolled = y > 24;
+      if (isScrolled !== wasScrolled) setScrolled((wasScrolled = isScrolled));
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${Math.min(1, y / max).toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    ro?.observe(document.body);
+    measure();
+    paint();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      ro?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   return (
@@ -44,7 +81,7 @@ export default function ShopLayout() {
           Demo mode: showing sample products. Add your Supabase keys to go live (see README).
         </div>
       )}
-      <div className="scroll-progress" aria-hidden="true" />
+      <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
       <div className="announcement">
         <TruckIcon />
         <span className="announcement-text">Island wide free delivery</span>

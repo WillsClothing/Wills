@@ -26,7 +26,7 @@ export default function SizeGuide({ chart, name, selectedSize, onClose }: { char
   }, [onClose]);
 
   return createPortal(
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" data-exit onClick={onClose}>
       <div className="modal size-guide" role="dialog" aria-modal="true" aria-labelledby="size-guide-title" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="offer-pop-close" aria-label="Close" onClick={onClose}>
           ×
