@@ -951,3 +951,20 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .pdp-offer .offer-price strong { font-size: 2rem; }
 .pdp-offer .offer-timer { margin: 0 0 18px; }
 @media (prefers-reduced-motion: reduce) { .offer-bar, .offer-bar-live, .card-offer-dot { animation: none; } }
+
+/* Phones: show the countdown before anything else */
+.media-timer, .pdp-offer-top { display: none; }
+@media (max-width: 640px) {
+  .offer-media { position: relative; }
+  .media-timer { display: block; position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 14px 12px; background: linear-gradient(transparent, rgba(11, 11, 11, 0.92) 45%); }
+  .media-timer .offer-timer { margin: 0; }
+  .media-timer .offer-timer-rings { justify-content: center; }
+  .media-timer .offer-timer-label { text-align: center; }
+  .offer-pop-body .offer-timer, .dock-card-body .offer-timer { display: none; }
+  .pdp-offer-top { display: block; margin: 0 0 18px; grid-column: 1 / -1; }
+  .pdp-offer-info { display: none; }
+}
+
+/* Keep the footer credit clear of the floating WhatsApp and Wills bot buttons */
+.footer { padding-bottom: 96px; }
+@media (max-width: 640px) { .footer { padding-bottom: 170px; } }

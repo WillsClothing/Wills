@@ -104,6 +104,7 @@ export default function ProductPage() {
         )}
       </p>
       <div className="product">
+        {offer && !soldOut && <ProductOffer promo={offer} products={products} placement="top" />}
         <div className={`pdp-gallery ${images.length > 1 ? 'has-thumbs' : ''}`}>
           {images.length > 1 && (
             <div className="thumbs">

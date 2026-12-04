@@ -27,11 +27,17 @@ function useOffer(promo: Promotion, products: Product[]) {
   return { money, items, lines, lineText, usual, save, pictures, label, canClaim, start, end };
 }
 
-function OfferMedia({ pictures, title, save }: { pictures: string[]; title: string; save: number }) {
+function OfferMedia({ pictures, title, save, start, end }: { pictures: string[]; title: string; save: number; start?: number | null; end?: number | null }) {
   return (
     <div className={`offer-media n${pictures.length}`}>
       {pictures.length ? pictures.map((src) => <img key={src} src={src} alt="" />) : <span className="offer-mono">{title.slice(0, 1)}</span>}
       {save > 0 && <span className="offer-save">Save {save}%</span>}
+      {/* Phones: the countdown sits on the photo, so it is the first thing seen without scrolling. */}
+      {end != null && (
+        <div className="media-timer">
+          <OfferTimer start={start} end={end} compact />
+        </div>
+      )}
     </div>
   );
 }
@@ -46,7 +52,7 @@ function DrawerCard({ promo, products }: { promo: Promotion; products: Product[]
   const o = useOffer(promo, products);
   return (
     <article className="dock-card">
-      <OfferMedia pictures={o.pictures} title={promo.title} save={o.save} />
+      <OfferMedia pictures={o.pictures} title={promo.title} save={o.save} start={o.start} end={o.end} />
       <div className="dock-card-body">
         <p className="spot-kind">{o.label}</p>
         <h3>{promo.title}</h3>
@@ -225,7 +231,7 @@ function PopupBody({ promo, products, more, onClose }: { promo: Promotion; produ
   const o = useOffer(promo, products);
   return (
     <>
-      <OfferMedia pictures={o.pictures} title={promo.title} save={o.save} />
+      <OfferMedia pictures={o.pictures} title={promo.title} save={o.save} start={o.start} end={o.end} />
       <div className="offer-pop-body">
         <p className="spot-kind">{o.label}</p>
         <h2>{promo.title}</h2>
@@ -442,10 +448,10 @@ function ClaimSheet({ promo, products, onClose, onSent }: { promo: Promotion; pr
 }
 
 /** On a product page: the live timed offer that includes this product, with the gold-ring countdown. */
-export function ProductOffer({ promo, products }: { promo: Promotion; products: Product[] }) {
+export function ProductOffer({ promo, products, placement = 'info' }: { promo: Promotion; products: Product[]; placement?: 'info' | 'top' }) {
   const o = useOffer(promo, products);
   return (
-    <section className="pdp-offer" aria-label={o.label}>
+    <section className={`pdp-offer pdp-offer-${placement}`} aria-label={o.label}>
       <div className="pdp-offer-head">
         <p className="spot-kind">{o.label}</p>
         {o.save > 0 && <span className="pdp-offer-save">Save {o.save}%</span>}
