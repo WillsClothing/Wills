@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The release APK is built unsigned here and signed afterwards with the
+// Wills key, which is kept out of this public repository.
+
+android {
+    namespace 'com.willsclothing.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.willsclothing.app'
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv('WILLS_VERSION_CODE') ?: '1') as int)
+        versionName '1.0.' + (System.getenv('WILLS_VERSION_CODE') ?: '0')
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
