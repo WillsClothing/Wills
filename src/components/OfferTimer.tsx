@@ -23,26 +23,34 @@ export function timeLeftText(t: NonNullable<ReturnType<typeof useTimeLeft>>): st
   return `${t.minutes}m ${two(t.seconds)}s`;
 }
 
-/** The shopper-facing countdown to an offer's end. */
-export default function OfferTimer({ end, compact = false }: { end: number | null; compact?: boolean }) {
+const R = 27;
+const C = 2 * Math.PI * R;
+
+/** The shopper-facing countdown to an offer's end: four gold rings that empty as each unit runs down. */
+export default function OfferTimer({ start, end, compact = false }: { start?: number | null; end: number | null; compact?: boolean }) {
   const t = useTimeLeft(end);
-  if (!t || t.ms <= 0) return null;
+  if (!t || t.ms <= 0 || end == null) return null;
+  // The days ring shows how much of the whole offer is left (or the week ahead when there is no start time).
+  const total = start != null && end > start ? end - start : Math.max(7, t.days + 1) * 86400000;
   const units = [
-    { v: t.days, l: t.days === 1 ? 'Day' : 'Days' },
-    { v: t.hours, l: 'Hrs' },
-    { v: t.minutes, l: 'Min' },
-    { v: t.seconds, l: 'Sec' },
+    { v: t.days, f: Math.min(1, t.ms / total), l: t.days === 1 ? 'Day' : 'Days' },
+    { v: t.hours, f: t.hours / 24, l: 'Hrs' },
+    { v: t.minutes, f: t.minutes / 60, l: 'Min' },
+    { v: t.seconds, f: t.seconds / 60, l: 'Sec' },
   ];
   const urgent = t.ms < 24 * 3600 * 1000;
   return (
     <div className={`offer-timer ${compact ? 'compact' : ''} ${urgent ? 'urgent' : ''}`} role="timer" aria-label={`Offer ends in ${timeLeftText(t)}`}>
       <p className="offer-timer-label">{urgent ? 'Last chance · ends in' : 'Offer ends in'}</p>
-      <div className="offer-timer-tiles" aria-hidden="true">
-        {units.map((u, i) => (
-          <div className="offer-timer-unit" key={u.l}>
-            {i > 0 && <span className="offer-timer-colon">:</span>}
-            <div className="offer-timer-tile">
-              <b key={u.v}>{two(u.v)}</b>
+      <div className="offer-timer-rings" aria-hidden="true">
+        {units.map((u) => (
+          <div className="offer-ring" key={u.l}>
+            <svg viewBox="0 0 60 60">
+              <circle className="offer-ring-track" cx="30" cy="30" r={R} />
+              <circle className="offer-ring-fill" cx="30" cy="30" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - u.f)} />
+            </svg>
+            <div className="offer-ring-num">
+              <b>{two(u.v)}</b>
               <span>{u.l}</span>
             </div>
           </div>

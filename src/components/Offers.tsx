@@ -23,8 +23,8 @@ function useOffer(promo: Promotion, products: Product[]) {
   const pictures = promo.image ? [promo.image] : lines.map((l) => l.product.images[0]).filter(Boolean).slice(0, 3);
   const label = promo.kind === 'special' ? 'Special offer' : 'Combo offer';
   const canClaim = Boolean(settings.whatsapp_number);
-  const end = offerWindow(promo).end;
-  return { money, items, lines, lineText, usual, save, pictures, label, canClaim, end };
+  const { start, end } = offerWindow(promo);
+  return { money, items, lines, lineText, usual, save, pictures, label, canClaim, start, end };
 }
 
 function OfferMedia({ pictures, title, save }: { pictures: string[]; title: string; save: number }) {
@@ -64,7 +64,7 @@ function DrawerCard({ promo, products }: { promo: Promotion; products: Product[]
           <strong>{o.money(promo.price)}</strong>
           {o.save > 0 && <s>{o.money(o.usual!)}</s>}
         </div>
-        <OfferTimer end={o.end} compact />
+        <OfferTimer start={o.start} end={o.end} compact />
         <div className="spot-actions">
           {o.canClaim && (
             <button type="button" className="btn btn-gold btn-sm" onClick={() => openClaim(promo.id)}>
@@ -228,7 +228,7 @@ function PopupBody({ promo, products, more, onClose }: { promo: Promotion; produ
           <strong>{o.money(promo.price)}</strong>
           {o.save > 0 && <s>{o.money(o.usual!)}</s>}
         </div>
-        <OfferTimer end={o.end} />
+        <OfferTimer start={o.start} end={o.end} />
         <div className="spot-actions">
           {o.canClaim && (
             <button
