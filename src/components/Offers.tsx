@@ -7,6 +7,8 @@ import { isLight } from '../lib/colors';
 import type { Product, ProductSize, Promotion } from '../lib/types';
 import { whatsappLink } from '../lib/whatsapp';
 import WhatsAppIcon from './WhatsAppIcon';
+import OfferTimer from './OfferTimer';
+import { offerWindow } from '../lib/api';
 
 /** Everything the shop needs to show one offer. */
 function useOffer(promo: Promotion, products: Product[]) {
@@ -21,10 +23,8 @@ function useOffer(promo: Promotion, products: Product[]) {
   const pictures = promo.image ? [promo.image] : lines.map((l) => l.product.images[0]).filter(Boolean).slice(0, 3);
   const label = promo.kind === 'special' ? 'Special offer' : 'Combo offer';
   const canClaim = Boolean(settings.whatsapp_number);
-  const ends = promo.ends_on
-    ? new Date(`${promo.ends_on}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })
-    : '';
-  return { money, items, lines, lineText, usual, save, pictures, label, canClaim, ends };
+  const end = offerWindow(promo).end;
+  return { money, items, lines, lineText, usual, save, pictures, label, canClaim, end };
 }
 
 function OfferMedia({ pictures, title, save }: { pictures: string[]; title: string; save: number }) {
@@ -64,13 +64,13 @@ function DrawerCard({ promo, products }: { promo: Promotion; products: Product[]
           <strong>{o.money(promo.price)}</strong>
           {o.save > 0 && <s>{o.money(o.usual!)}</s>}
         </div>
+        <OfferTimer end={o.end} compact />
         <div className="spot-actions">
           {o.canClaim && (
             <button type="button" className="btn btn-gold btn-sm" onClick={() => openClaim(promo.id)}>
               <WhatsAppIcon size={16} /> Claim offer
             </button>
           )}
-          {o.ends && <span className="offer-ends">Ends {o.ends}</span>}
         </div>
       </div>
     </article>
@@ -228,6 +228,7 @@ function PopupBody({ promo, products, more, onClose }: { promo: Promotion; produ
           <strong>{o.money(promo.price)}</strong>
           {o.save > 0 && <s>{o.money(o.usual!)}</s>}
         </div>
+        <OfferTimer end={o.end} />
         <div className="spot-actions">
           {o.canClaim && (
             <button
@@ -253,7 +254,6 @@ function PopupBody({ promo, products, more, onClose }: { promo: Promotion; produ
             {more > 0 ? `See all ${more + 1} offers` : 'Keep browsing'}
           </a>
         </div>
-        {o.ends && <p className="offer-ends">Ends {o.ends}</p>}
       </div>
     </>
   );

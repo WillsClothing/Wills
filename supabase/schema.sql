@@ -351,6 +351,8 @@ create table if not exists public.promotions (
   active        boolean not null default true,
   starts_on     date,
   ends_on       date,
+  starts_at     timestamptz,                                 -- exact start (wins over starts_on)
+  ends_at       timestamptz,                                 -- exact end; the shop counts down to it
   sort_order    integer not null default 0,
   created_at    timestamptz not null default now()
 );
@@ -360,6 +362,15 @@ alter table public.promotions add column if not exists kind text not null defaul
 alter table public.promotions drop constraint if exists promotions_kind_check;
 alter table public.promotions add constraint promotions_kind_check check (kind in ('combo', 'special'));
 
+-- Exact start/end times (countdown timer). Older offers that only had dates get
+-- midnight to 23:59 Sri Lanka time, so nothing changes for them.
+alter table public.promotions add column if not exists starts_at timestamptz;
+alter table public.promotions add column if not exists ends_at timestamptz;
+update public.promotions set starts_at = (starts_on::timestamp at time zone 'Asia/Colombo')
+  where starts_at is null and starts_on is not null;
+update public.promotions set ends_at = ((ends_on + 1)::timestamp at time zone 'Asia/Colombo')
+  where ends_at is null and ends_on is not null;
+
 alter table public.promotions enable row level security;
 
 drop policy if exists "public reads live promotions" on public.promotions;
@@ -367,8 +378,10 @@ create policy "public reads live promotions" on public.promotions
   for select using (
     public.is_admin()
     or (active
-        and (starts_on is null or starts_on <= current_date)
-        and (ends_on is null or ends_on >= current_date))
+        and (case when starts_at is not null then starts_at <= now()
+                  else starts_on is null or starts_on <= current_date end)
+        and (case when ends_at is not null then ends_at > now()
+                  else ends_on is null or ends_on >= current_date end))
   );
 
 drop policy if exists "admins write promotions" on public.promotions;

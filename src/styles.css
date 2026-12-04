@@ -873,3 +873,23 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .claim-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--gray-200); padding: 14px 0; margin-top: 4px; }
 .claim-total strong { font-size: 1.15rem; }
 .claim-sheet .btn[aria-disabled='true'] { opacity: 0.6; }
+
+/* ---------- Offer countdown ---------- */
+.offer-timer { margin: -4px 0 22px; }
+.offer-timer-label { margin: 0 0 8px; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--on-ink); opacity: 0.65; }
+.offer-timer.urgent .offer-timer-label { color: #ff8a73; opacity: 1; }
+.offer-timer-tiles { display: flex; align-items: flex-start; }
+.offer-timer-unit { display: flex; align-items: flex-start; }
+.offer-timer-colon { font-family: var(--serif); font-size: 1.6rem; color: var(--gold); opacity: 0.5; padding: 8px 5px 0; line-height: 1; }
+.offer-timer-tile { width: 56px; text-align: center; }
+.offer-timer-tile b { position: relative; display: block; overflow: hidden; font-family: var(--serif); font-weight: 500; font-size: 1.9rem; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; background: linear-gradient(#171717 50%, #0f0f0f 50%); border: 1px solid rgba(216, 184, 112, 0.28); padding: 10px 0 8px; animation: timer-flip 0.45s var(--ease); }
+.offer-timer-tile b::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.85); }
+.offer-timer-tile span { display: block; margin-top: 6px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--on-ink); opacity: 0.6; }
+.offer-timer.compact { margin: -6px 0 16px; }
+.offer-timer.compact .offer-timer-tile { width: 46px; }
+.offer-timer.compact .offer-timer-tile b { font-size: 1.5rem; padding: 8px 0 6px; }
+.offer-timer.compact .offer-timer-colon { font-size: 1.3rem; padding: 6px 3px 0; }
+@keyframes timer-flip { from { transform: rotateX(70deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .offer-timer-tile b { animation: none; } }
+@media (max-width: 380px) { .offer-timer-tile { width: 48px; } .offer-timer-tile b { font-size: 1.6rem; } }
+.bot-offer-ends { color: var(--gold-deep); letter-spacing: 0.04em; }
