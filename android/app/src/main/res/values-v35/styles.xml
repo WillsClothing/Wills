@@ -1,0 +1,12 @@
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wills_black</item>
+        <item name="android:statusBarColor">@color/wills_black</item>
+        <item name="android:navigationBarColor">@color/wills_black</item>
+        <item name="android:colorAccent">@color/wills_gold</item>
+        <item name="android:windowSplashScreenBackground">@color/wills_black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <!-- Android 15 draws apps edge to edge; keep the site below the status bar. -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>
