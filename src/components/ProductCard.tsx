@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import FreeDelivery from './FreeDelivery';
+import { TimeLeft, useTimedOffersFor } from './OfferTimer';
+import { offerWindow } from '../lib/api';
 import { isLight } from '../lib/colors';
 import { formatPrice, totalStock, uniqueSizes } from '../lib/format';
 import type { Product } from '../lib/types';
@@ -26,6 +28,7 @@ export default function ProductCard({ product, currency }: { product: Product; c
   const soldOut = isSoldOut(product);
   const [cover, hover] = product.images;
   const sizes = uniqueSizes(product.product_sizes.filter((s) => s.stock > 0));
+  const offer = useTimedOffersFor(product.id)[0];
   return (
     <Link to={`/product/${product.id}`} className={`card ${hover ? 'has-hover' : ''}`} onMouseMove={tilt} onMouseLeave={untilt}>
       <div className="card-img">
@@ -34,6 +37,16 @@ export default function ProductCard({ product, currency }: { product: Product; c
         {soldOut && <span className="tag tag-dark">Sold out</span>}
         <span className="card-shine" aria-hidden="true" />
         <FreeDelivery variant="card" />
+        {offer && !soldOut && (
+          <span className="card-offer" aria-label={`${offer.kind === 'special' ? 'Special' : 'Combo'} offer, ends soon`}>
+            <span className="card-offer-dot" aria-hidden="true" />
+            <span className="card-offer-kind">{offer.kind === 'special' ? 'Special offer' : 'Combo offer'}</span>
+            <span className="card-offer-sep" aria-hidden="true">·</span>
+            <span className="card-offer-ends">
+              Ends <TimeLeft end={offerWindow(offer).end} />
+            </span>
+          </span>
+        )}
         <span className="card-cta">{soldOut ? 'View' : 'View details'}</span>
       </div>
       <div className="card-body">

@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProductCard, { isSoldOut } from '../components/ProductCard';
 import SizeGuide from '../components/SizeGuide';
+import { ProductOffer } from '../components/Offers';
+import { useTimedOffersFor } from '../components/OfferTimer';
 import { sizeInCart, useCart } from '../lib/cart';
 import { isLight } from '../lib/colors';
 import { formatPrice, sortSizes } from '../lib/format';
@@ -17,6 +19,7 @@ export default function ProductPage() {
   const { products, settings, loading } = useStore();
   const cart = useCart();
   const product = products.find((p) => p.id === id);
+  const offer = useTimedOffersFor(id)[0];
 
   const [imageIndex, setImageIndex] = useState(0);
   const [sizeId, setSizeId] = useState<string | null>(null);
@@ -101,6 +104,7 @@ export default function ProductPage() {
         )}
       </p>
       <div className="product">
+        {offer && !soldOut && <ProductOffer promo={offer} products={products} placement="top" />}
         <div className={`pdp-gallery ${images.length > 1 ? 'has-thumbs' : ''}`}>
           {images.length > 1 && (
             <div className="thumbs">
@@ -130,6 +134,7 @@ export default function ProductPage() {
           <h1>{product.name}</h1>
           <div className="price-lg">{formatPrice(product.price, settings.currency)}</div>
           {intro && <p className="pdp-intro">{intro}</p>}
+          {offer && !soldOut && <ProductOffer promo={offer} products={products} />}
 
           {soldOut ? (
             <div className="notice">This product is currently sold out.</div>

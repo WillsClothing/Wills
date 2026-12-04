@@ -914,3 +914,57 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .dc-sep { width: 1px; height: 16px; background: var(--ink-line); }
 
 @media (max-width: 560px) { .dc-pill-body { font-size: 0.7rem; } }
+
+/* ---------- Offer time left, everywhere shoppers browse ---------- */
+.time-left { font-variant-numeric: tabular-nums; }
+.offer-bar { display: flex; width: 100%; align-items: center; justify-content: center; gap: 14px; padding: 9px 16px; border: 0; cursor: pointer; background: linear-gradient(100deg, #c9a75c, var(--gold) 45%, #ecd598 55%, var(--gold)) 0 0 / 250% 100%; color: var(--black); font: inherit; font-size: 12px; letter-spacing: 1.2px; animation: text-shine 6s linear infinite; }
+.offer-bar-live { width: 8px; height: 8px; border-radius: 50%; background: #b3261e; box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.6); animation: live-ping 1.6s ease-out infinite; flex: none; }
+.offer-bar-title { text-transform: uppercase; letter-spacing: 2px; font-size: 11px; }
+.offer-bar-title strong { font-weight: 600; margin-left: 4px; }
+.offer-bar-ends { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.5px; }
+.offer-bar-ends .time-left { display: inline-block; min-width: 8.2ch; text-align: left; }
+.offer-bar-cta { text-transform: uppercase; letter-spacing: 2px; font-size: 10.5px; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+@keyframes live-ping { 70% { box-shadow: 0 0 0 7px rgba(179, 38, 30, 0); } 100% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0); } }
+@media (max-width: 640px) {
+  .offer-bar { gap: 10px; padding: 8px 12px; }
+  .offer-bar-title { display: none; }
+}
+
+.card-offer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 8px; background: rgba(11, 11, 11, 0.86); backdrop-filter: blur(6px); border-top: 1px solid var(--gold); color: var(--gold); font-size: 9.5px; letter-spacing: 1.6px; text-transform: uppercase; white-space: nowrap; }
+.card-offer-dot { width: 6px; height: 6px; border-radius: 50%; background: #e25b45; animation: live-ping 1.6s ease-out infinite; flex: none; }
+.card-offer-sep { opacity: 0.5; }
+.card-offer-ends { color: var(--on-ink); }
+.card-offer-ends .time-left { text-transform: none; font-family: var(--serif); font-size: 0.95rem; letter-spacing: 0.5px; color: var(--gold); }
+.card:hover .card-offer { opacity: 0; transition: opacity 0.3s; }
+@media (max-width: 480px) { .card-offer { font-size: 9px; letter-spacing: 1.4px; gap: 6px; padding: 6px 4px; } .card-offer-sep, .card-offer-kind { display: none; } }
+
+.offer-tab-time { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-size: 13px; letter-spacing: 1px; color: var(--on-ink); }
+.offer-tab:hover .offer-tab-time { color: var(--black); }
+
+.pdp-offer { margin: 18px 0 22px; padding: 20px 20px 22px; background: var(--black); color: var(--on-ink); border: 1px solid var(--gold); position: relative; }
+.pdp-offer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pdp-offer-head .spot-kind { margin: 0; }
+.pdp-offer-save { background: var(--gold); color: var(--black); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; padding: 5px 11px; border-radius: 999px; font-weight: 500; }
+.pdp-offer h3 { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; margin: 10px 0 4px; color: var(--on-ink); }
+.pdp-offer-items { margin: 0 0 10px; color: var(--on-ink-muted); }
+.pdp-offer .offer-price { margin-bottom: 14px; }
+.pdp-offer .offer-price strong { font-size: 2rem; }
+.pdp-offer .offer-timer { margin: 0 0 18px; }
+@media (prefers-reduced-motion: reduce) { .offer-bar, .offer-bar-live, .card-offer-dot { animation: none; } }
+
+/* Phones: show the countdown before anything else */
+.media-timer, .pdp-offer-top { display: none; }
+@media (max-width: 640px) {
+  .offer-media { position: relative; }
+  .media-timer { display: block; position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 14px 12px; background: linear-gradient(transparent, rgba(11, 11, 11, 0.92) 45%); }
+  .media-timer .offer-timer { margin: 0; }
+  .media-timer .offer-timer-rings { justify-content: center; }
+  .media-timer .offer-timer-label { text-align: center; }
+  .offer-pop-body .offer-timer, .dock-card-body .offer-timer { display: none; }
+  .pdp-offer-top { display: block; margin: 0 0 18px; grid-column: 1 / -1; }
+  .pdp-offer-info { display: none; }
+}
+
+/* Keep the footer credit clear of the floating WhatsApp and Wills bot buttons */
+.footer { padding-bottom: 96px; }
+@media (max-width: 640px) { .footer { padding-bottom: 170px; } }
