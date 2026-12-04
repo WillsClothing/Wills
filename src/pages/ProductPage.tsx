@@ -12,6 +12,7 @@ import { useStore } from '../lib/store';
 import { supabase } from '../lib/supabase';
 import type { Product } from '../lib/types';
 import { whatsappLink } from '../lib/whatsapp';
+import Img from '../components/Img';
 
 export default function ProductPage() {
   const { id } = useParams();
@@ -22,6 +23,8 @@ export default function ProductPage() {
   const offer = useTimedOffersFor(id)[0];
 
   const [imageIndex, setImageIndex] = useState(0);
+  // Photos picked from the thumbnails cross-fade in; the first photo shows as soon as it is ready.
+  const [picked, setPicked] = useState(false);
   const [sizeId, setSizeId] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [color, setColor] = useState<string | null>(null);
@@ -112,17 +115,20 @@ export default function ProductPage() {
                 <button
                   key={src}
                   className={i === imageIndex ? 'active' : ''}
-                  onClick={() => setImageIndex(i)}
+                  onClick={() => {
+                    setPicked(true);
+                    setImageIndex(i);
+                  }}
                   aria-label={`Image ${i + 1}`}
                 >
-                  <img src={src} alt="" />
+                  <Img src={src} alt="" />
                 </button>
               ))}
             </div>
           )}
           <div className="gallery-main">
             {images.length ? (
-              <img src={images[imageIndex]} alt={product.name} />
+              <Img key={images[imageIndex]} src={images[imageIndex]} alt={product.name} fade={picked} />
             ) : (
               <div className="img-placeholder">No image</div>
             )}

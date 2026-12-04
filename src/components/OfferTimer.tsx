@@ -1,18 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { offerWindow } from '../lib/api';
 import { useStore } from '../lib/store';
 import type { Promotion } from '../lib/types';
 
+// One shared clock for every countdown on the page, ticking on the second boundary. Many cards, the top bar and
+// the rings then update together in a single render, instead of each running its own timer a little apart.
+let now = Date.now();
+const listeners = new Set<() => void>();
+let timer = 0;
+
+function tick() {
+  now = Date.now();
+  listeners.forEach((l) => l());
+  timer = window.setTimeout(tick, 1000 - (now % 1000) + 5);
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (listeners.size === 1) {
+    now = Date.now();
+    timer = window.setTimeout(tick, 1000 - (now % 1000) + 5);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.clearTimeout(timer);
+  };
+}
+
+const getNow = () => now;
+const noop = () => () => {};
+
 /** Time left until `end` (epoch ms), ticking every second. Null once it has passed. */
 export function useTimeLeft(end: number | null) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (end == null) return;
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
-  }, [end]);
+  const current = useSyncExternalStore(end == null ? noop : subscribe, getNow);
   if (end == null) return null;
-  const ms = Math.max(0, end - now);
+  const ms = Math.max(0, end - current);
   const s = Math.floor(ms / 1000);
   return { ms, days: Math.floor(s / 86400), hours: Math.floor((s % 86400) / 3600), minutes: Math.floor((s % 3600) / 60), seconds: s % 60 };
 }

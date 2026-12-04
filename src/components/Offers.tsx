@@ -9,6 +9,7 @@ import { whatsappLink } from '../lib/whatsapp';
 import WhatsAppIcon from './WhatsAppIcon';
 import OfferTimer, { TimeLeft } from './OfferTimer';
 import { offerWindow } from '../lib/api';
+import Img from './Img';
 
 /** Everything the shop needs to show one offer. */
 function useOffer(promo: Promotion, products: Product[]) {
@@ -30,7 +31,7 @@ function useOffer(promo: Promotion, products: Product[]) {
 function OfferMedia({ pictures, title, save, start, end }: { pictures: string[]; title: string; save: number; start?: number | null; end?: number | null }) {
   return (
     <div className={`offer-media n${pictures.length}`}>
-      {pictures.length ? pictures.map((src) => <img key={src} src={src} alt="" />) : <span className="offer-mono">{title.slice(0, 1)}</span>}
+      {pictures.length ? pictures.map((src) => <Img key={src} src={src} alt="" />) : <span className="offer-mono">{title.slice(0, 1)}</span>}
       {save > 0 && <span className="offer-save">Save {save}%</span>}
       {/* Phones: the countdown sits on the photo, so it is the first thing seen without scrolling. */}
       {end != null && (
@@ -148,7 +149,7 @@ export function OfferDock({ promotions, products }: { promotions: Promotion[]; p
             </button>
           </header>
           {open && (
-            <div className="offer-drawer-list">
+            <div className="offer-drawer-list" data-exit>
               {promotions.map((promo) => (
                 <DrawerCard key={promo.id} promo={promo} products={products} />
               ))}
@@ -215,7 +216,7 @@ export function OfferPopup({ promotions, products }: { promotions: Promotion[]; 
 
   // Portalled to <body> so the page's fade-in transform can't trap the fixed overlay.
   return createPortal(
-    <div className="offer-pop-backdrop" onClick={close}>
+    <div className="offer-pop-backdrop" data-exit onClick={close}>
       <div className="offer-pop" role="dialog" aria-modal="true" aria-label={promo.title} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="offer-pop-close" aria-label="Close" onClick={close}>
           ×
@@ -349,7 +350,7 @@ function ClaimSheet({ promo, products, onClose, onSent }: { promo: Promotion; pr
   }
 
   return (
-    <div className="modal-backdrop claim-backdrop" onClick={onClose}>
+    <div className="modal-backdrop claim-backdrop" data-exit onClick={onClose}>
       <div className="modal claim-sheet" role="dialog" aria-modal="true" aria-labelledby="claim-title" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="offer-pop-close" aria-label="Close" onClick={onClose}>
           ×

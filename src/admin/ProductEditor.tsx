@@ -60,7 +60,7 @@ function SavedDialog({ info, onClose }: { info: SavedInfo; onClose: () => void }
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return createPortal(
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" data-exit onClick={onClose}>
       <div className="modal saved-modal" role="dialog" aria-modal="true" aria-labelledby="saved-title" onClick={(e) => e.stopPropagation()}>
         <div className="saved-tick" aria-hidden="true">✓</div>
         <p className="eyebrow">{info.isNew ? 'Product added' : 'Changes saved'}</p>

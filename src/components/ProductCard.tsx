@@ -5,6 +5,7 @@ import { offerWindow } from '../lib/api';
 import { isLight } from '../lib/colors';
 import { formatPrice, totalStock, uniqueSizes } from '../lib/format';
 import type { Product } from '../lib/types';
+import Img from './Img';
 
 export function isSoldOut(p: Product): boolean {
   return p.status === 'sold_out' || totalStock(p.product_sizes) === 0;
@@ -32,7 +33,7 @@ export default function ProductCard({ product, currency }: { product: Product; c
   return (
     <Link to={`/product/${product.id}`} className={`card ${hover ? 'has-hover' : ''}`} onMouseMove={tilt} onMouseLeave={untilt}>
       <div className="card-img">
-        {cover ? <img src={cover} alt={product.name} loading="lazy" /> : <div className="img-placeholder">No image</div>}
+        {cover ? <Img src={cover} alt={product.name} loading="lazy" /> : <div className="img-placeholder">No image</div>}
         {hover && <img className="card-img-alt" src={hover} alt="" loading="lazy" />}
         {soldOut && <span className="tag tag-dark">Sold out</span>}
         <span className="card-shine" aria-hidden="true" />

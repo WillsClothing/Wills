@@ -8,6 +8,7 @@ import { useStore } from '../lib/store';
 import type { PaymentMethod } from '../lib/types';
 import { TruckIcon } from '../components/FreeDelivery';
 import { buildOrderMessage, PAYMENT_LABELS, whatsappLink, type CustomerDetails } from '../lib/whatsapp';
+import Img from '../components/Img';
 
 export default function CartPage() {
   const cart = useCart();
@@ -63,7 +64,7 @@ export default function CartPage() {
             return (
               <div className="cart-item" key={lineKey(item)}>
                 <Link to={`/product/${item.productId}`} className="thumb">
-                  {cover ? <img src={cover} alt="" /> : <div className="img-placeholder">—</div>}
+                  {cover ? <Img src={cover} alt="" /> : <div className="img-placeholder">—</div>}
                 </Link>
                 <div className="stack" style={{ minWidth: 0 }}>
                   <div>
@@ -265,7 +266,7 @@ function CardNotice({ onClose, onPick }: { onClose: () => void; onPick: (m: Paym
   }, [onClose]);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" data-exit onClick={onClose}>
       <div
         className="modal"
         role="alertdialog"

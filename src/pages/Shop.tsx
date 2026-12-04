@@ -7,6 +7,7 @@ import { CATEGORIES, priceBands } from '../lib/catalog';
 import { formatPrice } from '../lib/format';
 import { useStore } from '../lib/store';
 import type { Product } from '../lib/types';
+import Img from '../components/Img';
 
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'newest';
 
@@ -146,7 +147,7 @@ export default function Shop() {
             return (
               <Reveal key={t} delay={i * 120}>
                 <button type="button" className="type-tile" onClick={() => shopType(t)}>
-                  {cover ? <img src={cover} alt="" /> : <span className="img-placeholder" />}
+                  {cover ? <Img src={cover} alt="" /> : <span className="img-placeholder" />}
                   <span className="type-tile-text">
                     <span className="eyebrow">{items.length} {items.length === 1 ? 'style' : 'styles'}</span>
                     <strong>{t}</strong>
